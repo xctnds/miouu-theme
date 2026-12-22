@@ -41,7 +41,6 @@ const state = reactive({
   maxLatencyItems: 4,
   latencyThresholdMode: 'regional',
   searchQuery: '',
-  wsState: 'disconnected', // 'connected' | 'reconnecting' | 'paused' | 'disconnected' | 'error'
   settingsOpen: false
 })
 
@@ -171,10 +170,6 @@ export function useAppState() {
     state.searchQuery = String(q || '')
   }
 
-  const setWsState = (next) => {
-    state.wsState = next || 'disconnected'
-  }
-
   const openSettings = () => {
     state.settingsOpen = true
   }
@@ -219,7 +214,6 @@ export function useAppState() {
     toggleColorMode,
     setLanguage,
     setSearchQuery,
-    setWsState,
     openSettings,
     closeSettings,
     persistThemeOptions,

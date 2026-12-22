@@ -2,10 +2,6 @@ export const translations = {
   zh: {
     online: '在线',
     offline: '离线',
-    live: '实时',
-    reconnecting: '重连中',
-    paused: '已暂停',
-    disconnected: '已断开',
     col4: '4列',
     col3: '3列',
     col2: '2列',
@@ -119,10 +115,6 @@ export const translations = {
   en: {
     online: 'Online',
     offline: 'Offline',
-    live: 'Live',
-    reconnecting: 'Reconnecting',
-    paused: 'Paused',
-    disconnected: 'Offline',
     col4: '4 Col',
     col3: '3 Col',
     col2: '2 Col',

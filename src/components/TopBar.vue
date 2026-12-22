@@ -45,19 +45,6 @@ const clearOrCloseMobileSearch = () => {
 watch(isDashboard, (val) => {
   if (!val) mobileSearchOpen.value = false
 })
-
-const wsStatusLabel = computed(() => {
-  switch (state.wsState) {
-    case 'connected':
-      return t('live')
-    case 'reconnecting':
-      return t('reconnecting')
-    case 'paused':
-      return t('paused')
-    default:
-      return t('disconnected')
-  }
-})
 </script>
 
 <template>
@@ -80,10 +67,6 @@ const wsStatusLabel = computed(() => {
           </svg>
         </span>
         <span class="brand-title truncate">{{ siteTitle }}</span>
-        <span class="ws-pill" :class="`ws-pill--${state.wsState}`">
-          <span class="ws-dot"></span>
-          <span class="ws-text">{{ wsStatusLabel }}</span>
-        </span>
       </router-link>
 
       <div class="topbar-actions">
@@ -216,7 +199,7 @@ const wsStatusLabel = computed(() => {
   max-width: 100%;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   min-width: 0;
 }
 
@@ -232,56 +215,11 @@ const wsStatusLabel = computed(() => {
 }
 
 .brand-title {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
-}
-
-.ws-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 500;
-  background: var(--bg-inset);
-  color: var(--text-muted);
-  border: 1px solid var(--border-subtle);
-  flex-shrink: 0;
-}
-
-.ws-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--status-offline);
-}
-
-.ws-pill--connected {
-  color: var(--lat-good);
-  background: var(--status-online-soft);
-  border-color: transparent;
-}
-
-.ws-pill--connected .ws-dot {
-  background: var(--status-online);
-}
-
-.ws-pill--reconnecting {
-  color: var(--lat-warn);
-  background: rgba(217, 119, 6, 0.1);
-  border-color: transparent;
-}
-
-.ws-pill--reconnecting .ws-dot {
-  background: var(--bar-warn);
-}
-
-.ws-pill--paused .ws-dot {
-  background: var(--bar-warn);
 }
 
 .topbar-actions {
@@ -370,8 +308,11 @@ const wsStatusLabel = computed(() => {
     gap: 6px;
   }
 
-  .search-box,
-  .ws-text {
+  .brand-title {
+    font-size: 16.5px;
+  }
+
+  .search-box {
     display: none;
   }
 
@@ -421,10 +362,6 @@ const wsStatusLabel = computed(() => {
   .mobile-search-clear:hover {
     color: var(--text-primary);
     background: var(--bg-inset);
-  }
-
-  .ws-pill {
-    padding: 0 6px;
   }
 }
 </style>

@@ -22,9 +22,7 @@
   --bar-tx: #10b981;
   --bar-warn: #d97706;
   --bar-danger: #dc2626;
-  --status-online: #10b981;
   --status-online-soft: rgba(16, 185, 129, 0.12);
-  --status-offline: #cbd5e1;
   --status-offline-text: #dc2626;
   --status-offline-soft: rgba(239, 68, 68, 0.11);
   --status-offline-border: rgba(239, 68, 68, 0.24);
@@ -71,9 +69,7 @@
   --bar-tx: #34d399;
   --bar-warn: #f59e0b;
   --bar-danger: #f87171;
-  --status-online: #34d399;
   --status-online-soft: rgba(52, 211, 153, 0.14);
-  --status-offline: #475569;
   --status-offline-text: #f87171;
   --status-offline-soft: rgba(248, 113, 113, 0.15);
   --status-offline-border: rgba(248, 113, 113, 0.28);

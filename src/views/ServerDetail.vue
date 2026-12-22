@@ -32,7 +32,7 @@ import { getProbeState, getServerLatencyItems, PROBE_DEFINITIONS, resolveProbeNa
 import { getFlagUrl, getOsDisplayName, getOsIconUrl, getRegionDisplayName } from '@/utils/osIcon.js'
 
 const route = useRoute()
-const { state, t, setWsState } = useAppState()
+const { state, t } = useAppState()
 
 const serverId = computed(() => String(route.params.id || ''))
 const apiIndex = computed(() => {
@@ -248,7 +248,6 @@ const closeLiveSocket = () => {
     liveSocket.close()
     liveSocket = null
   }
-  if (!wsTimedOut.value) setWsState('disconnected')
 }
 
 const connectLiveSocket = () => {
@@ -284,18 +283,10 @@ const connectLiveSocket = () => {
         historyRows.value = merged.length > 300 ? merged.slice(merged.length - 300) : merged
       }
     },
-    onStatus({ state: nextState }) {
-      if (wsTimedOut.value) {
-        setWsState('paused')
-        return
-      }
-      setWsState(nextState)
-    },
     onTimeout() {
       wsTimedOut.value = true
       timeoutDismissed.value = false
       closeLiveSocket()
-      setWsState('paused')
     }
   })
 }

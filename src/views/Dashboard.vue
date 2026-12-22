@@ -10,7 +10,7 @@ import { TIME } from '@/utils/constants.js'
 import { isServerOnline, mergeServerMetrics, parseTags } from '@/utils/format.js'
 import { getFlagUrl, getRegionDisplayName } from '@/utils/osIcon.js'
 
-const { state, t, setWsState } = useAppState()
+const { state, t } = useAppState()
 
 const loading = ref(true)
 const servers = ref([])
@@ -40,7 +40,6 @@ const timeoutDismissed = ref(false)
 // 内存中维护的非响应式增量缓冲，保证首页每秒最多触发一次响应式更新
 let serversByApi = {}
 let sockets = []
-let socketStates = new Map()
 let pendingBuffer = new Map()
 let flushTimer = null
 let baselineNetOffset = { rx: 0, tx: 0 }
@@ -85,18 +84,6 @@ const filteredServers = computed(() => {
     return hay.includes(q)
   })
 })
-
-const syncAggregateWsState = () => {
-  if (wsTimedOut.value) {
-    setWsState('paused')
-    return
-  }
-  const vals = [...socketStates.values()]
-  if (vals.includes('connected')) setWsState('connected')
-  else if (vals.includes('reconnecting')) setWsState('reconnecting')
-  else if (vals.includes('paused')) setWsState('paused')
-  else setWsState('disconnected')
-}
 
 const flushPendingUpdates = () => {
   flushTimer = null
@@ -178,8 +165,6 @@ const closeSockets = () => {
     s.close()
   }
   sockets = []
-  socketStates.clear()
-  syncAggregateWsState()
 }
 
 const connectSockets = () => {
@@ -199,15 +184,10 @@ const connectSockets = () => {
       serverIds: ids,
       timeoutMinutes,
       onBatchSamples: queueBatchSamples,
-      onStatus({ state: nextState }) {
-        socketStates.set(apiIndex, nextState)
-        syncAggregateWsState()
-      },
       onTimeout() {
         wsTimedOut.value = true
         timeoutDismissed.value = false
         closeSockets()
-        setWsState('paused')
       }
     })
     sockets.push(sock)
