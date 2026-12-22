@@ -32,6 +32,10 @@ function showStartupError(title, desc = '') {
 function hideStartupScreen() {
   const el = document.getElementById('startup-screen')
   if (!el) return
+  if (el.classList.contains('is-hidden')) {
+    el.remove()
+    return
+  }
   el.classList.add('is-hidden')
   setTimeout(() => el.remove(), 260)
 }
@@ -39,6 +43,7 @@ function hideStartupScreen() {
 async function runStartupTurnstile(siteKey, apiIndex, theme, dict) {
   const el = document.getElementById('startup-screen')
   if (!el) return false
+  el.classList.remove('is-hidden')
   el.innerHTML = `
     <div class="startup-card">
       <div style="font-size:15px;font-weight:600;">${escapeHtml(dict.turnstileTitle)}</div>
