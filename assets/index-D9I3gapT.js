@@ -44,7 +44,7 @@ var fd=Object.defineProperty;var hd=(t,e,s)=>e in t?fd(t,e,{enumerable:!0,config
       <div class="startup-error">${wo(t)}</div>
       ${e?`<div class="startup-text">${wo(e)}</div>`:""}
     </div>
-  `)}function QM(){const t=document.getElementById("startup-screen");t&&(t.classList.add("is-hidden"),setTimeout(()=>t.remove(),260))}async function JM(t,e,s,n){const i=document.getElementById("startup-screen");if(!i)return!1;i.innerHTML=`
+  `)}function QM(){const t=document.getElementById("startup-screen");if(t){if(t.classList.contains("is-hidden")){t.remove();return}t.classList.add("is-hidden"),setTimeout(()=>t.remove(),260)}}async function JM(t,e,s,n){const i=document.getElementById("startup-screen");if(!i)return!1;i.classList.remove("is-hidden"),i.innerHTML=`
     <div class="startup-card">
       <div style="font-size:15px;font-weight:600;">${wo(n.turnstileTitle)}</div>
       <div class="startup-text">${wo(n.turnstileDesc)}</div>

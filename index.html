@@ -41,14 +41,6 @@
       max-width: 360px;
       text-align: center;
     }
-    .startup-spinner {
-      width: 24px;
-      height: 24px;
-      border: 2px solid #e5e7eb;
-      border-top-color: #111827;
-      border-radius: 50%;
-      animation: startup-spin 0.7s linear infinite;
-    }
     .startup-text {
       font-size: 13px;
       color: #4b5563;
@@ -59,20 +51,12 @@
       font-weight: 600;
       font-size: 14px;
     }
-    @keyframes startup-spin {
-      to { transform: rotate(360deg); }
-    }
   </style>
-  <script type="module" crossorigin src="./assets/index-CJrF-_Ee.js"></script>
+  <script type="module" crossorigin src="./assets/index-D9I3gapT.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-BfIjQeuJ.css">
 </head>
 <body>
-  <div id="startup-screen">
-    <div class="startup-card">
-      <div class="startup-spinner"></div>
-      <div class="startup-text">正在加载监控数据…</div>
-    </div>
-  </div>
+  <div id="startup-screen" class="is-hidden"></div>
   <div id="app"></div>
 </body>
 </html>
