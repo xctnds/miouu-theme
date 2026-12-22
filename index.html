@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CF Server Monitor</title>
+  <meta name="apiBase" content="" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.4 20.5A9.2 9.2 0 1 1 16.4 20.1'/%3E%3Cpath d='M8.4 20.5c.3-2.9-.2-5-1.5-6.8-.7-1-1.3-1.9-1-2.5.4-.7 1.6-.3 3.1.2 1.2.4 2 .1 2.4-1.3.4-1.4.6-3.7 1.3-3.9.8-.2 1.9 2.2 2.8 4.8 1 2.9 1.4 5.9.9 9.1'/%3E%3C/svg%3E" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #111827;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    #startup-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      transition: opacity 0.22s ease;
+    }
+    #startup-screen.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .startup-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 28px 36px;
+      background: #ffffff;
+      border: 1px solid #e8ebef;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+      max-width: 360px;
+      text-align: center;
+    }
+    .startup-spinner {
+      width: 24px;
+      height: 24px;
+      border: 2px solid #e5e7eb;
+      border-top-color: #111827;
+      border-radius: 50%;
+      animation: startup-spin 0.7s linear infinite;
+    }
+    .startup-text {
+      font-size: 13px;
+      color: #4b5563;
+      line-height: 1.5;
+    }
+    .startup-error {
+      color: #dc2626;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    @keyframes startup-spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+  <script type="module" crossorigin src="./assets/index-BLV2p2Id.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BO1kk7Hk.css">
+</head>
+<body>
+  <div id="startup-screen">
+    <div class="startup-card">
+      <div class="startup-spinner"></div>
+      <div class="startup-text">正在加载监控数据…</div>
+    </div>
+  </div>
+  <div id="app"></div>
+</body>
+</html>
