@@ -5,6 +5,8 @@ const INSIGHTS_DOMAIN = 'https://static.cloudflareinsights.com'
 const FONTS_API_DOMAIN = 'https://fonts.googleapis.com'
 const FONTS_STATIC_DOMAIN = 'https://fonts.gstatic.com'
 const RAW_GITHUB_DOMAIN = 'https://raw.githubusercontent.com'
+const FRANKFURTER_DOMAIN = 'https://api.frankfurter.dev'
+const ER_API_DOMAIN = 'https://open.er-api.com'
 
 const API_BASE_META_RE = /<meta\b(?=[^>]*\bname=["']apiBase["'])[^>]*>/i
 const CSP_META_RE_GLOBAL = /<meta\b(?=[^>]*http-equiv=["']Content-Security-Policy["'])[^>]*>\s*/gi
@@ -117,6 +119,8 @@ export function buildCspMeta({ apiDomains = [], staticDomains = [] } = {}) {
     TURNSTILE_DOMAIN,
     INSIGHTS_DOMAIN,
     RAW_GITHUB_DOMAIN,
+    FRANKFURTER_DOMAIN,
+    ER_API_DOMAIN,
     ...buildApiDomainsWithWs(apiDomains)
   ])
   const imgSrc = uniq(["'self'", TURNSTILE_DOMAIN, RAW_GITHUB_DOMAIN, ...apiDomains, ...staticDomains, 'data:'])

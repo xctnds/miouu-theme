@@ -269,6 +269,7 @@ const onLeave = () => {
   width: 100%;
   gap: 0;
   flex-wrap: nowrap;
+  container-type: inline-size;
 }
 
 .blk {
@@ -277,6 +278,15 @@ const onLeave = () => {
   flex: 0 0 var(--blk-size);
   border-radius: 1.5px;
   transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+@supports (width: 1cqi) {
+  .blk {
+    --blk-fluid: clamp(4.2px, 3.35cqi, 7px);
+    width: var(--blk-fluid);
+    height: var(--blk-fluid);
+    flex: 0 0 var(--blk-fluid);
+  }
 }
 
 .blk:hover {
@@ -364,7 +374,7 @@ const onLeave = () => {
   font-weight: 600;
 }
 
-@media (max-width: 1320px) {
+@media (max-width: 1320px) and (min-width: 1121px) {
   .lat-blocks.is-dense {
     --blk-size: 4px;
   }
@@ -374,9 +384,14 @@ const onLeave = () => {
   }
 }
 
-@media (max-width: 420px) {
-  .lat-blocks {
-    --blk-size: 5px;
+@media (max-width: 580px) {
+  .lat-blocks,
+  .lat-blocks.is-dense {
+    --blk-size: 5.5px;
+  }
+
+  .lat-blocks.is-dense .lat-pair {
+    gap: 10px;
   }
 }
 </style>

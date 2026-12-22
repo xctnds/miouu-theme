@@ -67,6 +67,11 @@ const versionTitle = computed(() => {
   gap: 10px;
 }
 
+.powered-link,
+.theme-credit {
+  white-space: nowrap;
+}
+
 .powered-link {
   color: var(--text-muted);
   transition: color 0.15s ease;
@@ -88,15 +93,16 @@ const versionTitle = computed(() => {
 
 @media (max-width: 767px) {
   .footer-inner {
-    padding: 14px 14px 20px;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
+    padding: 12px 14px 16px;
+    gap: 6px 10px;
+    font-size: 11.5px;
+    flex-wrap: wrap;
   }
 
   .footer-right {
+    gap: 8px;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-end;
   }
 }
 </style>

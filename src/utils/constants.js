@@ -26,7 +26,8 @@ export const STORAGE = {
   TURNSTILE_TOKEN: 'turnstile_token',
   TURNSTILE_VERIFIED: 'turnstile_verified',
   THEME_PREF: 'miouu_theme_pref',
-  LANG_PREF: 'miouu_lang_pref'
+  LANG_PREF: 'miouu_lang_pref',
+  EXCHANGE_RATES: 'miouu_exchange_rates_v1'
 }
 
 export const DEFAULT_THEME_OPTIONS = Object.freeze({

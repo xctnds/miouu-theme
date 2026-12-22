@@ -9,6 +9,11 @@ import { createLiveSocket, fetchServersAll } from '@/utils/api.js'
 import { TIME } from '@/utils/constants.js'
 import { isServerOnline, mergeServerMetrics, parseTags } from '@/utils/format.js'
 import { getFlagUrl, getRegionDisplayName } from '@/utils/osIcon.js'
+import {
+  calculateTotalRemainingValueCny,
+  fetchExchangeRates,
+  getInitialExchangeRates
+} from '@/utils/valuation.js'
 
 const { state, t } = useAppState()
 
@@ -36,6 +41,7 @@ const loadError = ref('')
 const corsErrorSites = ref([])
 const wsTimedOut = ref(false)
 const timeoutDismissed = ref(false)
+const rateState = ref(getInitialExchangeRates())
 
 // 内存中维护的非响应式增量缓冲，保证首页每秒最多触发一次响应式更新
 let serversByApi = {}
@@ -51,6 +57,22 @@ const gridColsClass = computed(() => {
   if (c === 2) return 'grid-2col'
   if (c === 3) return 'grid-3col'
   return 'grid-4col'
+})
+
+const valuation = computed(() => {
+  if (sysConfig.value.show_price === false) {
+    return {
+      hidden: true,
+      totalCny: 0,
+      totalUsd: 0,
+      countedNodes: 0,
+      usedCurrencies: [],
+      missingCurrencies: [],
+      rateDate: '',
+      rateSource: 'fallback'
+    }
+  }
+  return calculateTotalRemainingValueCny(servers.value, rateState.value)
 })
 
 const getFilterFlagUrl = (code) => (failedFilterFlags[code] ? '' : getFlagUrl(code))
@@ -238,6 +260,15 @@ const loadDashboardData = async (isResume = false) => {
   stats.globalNetTx = result.stats.globalNetTx
 
   loading.value = false
+
+  if (result.sysConfig.show_price !== false && (!isResume || rateState.value.source === 'fallback')) {
+    const { usedCurrencies } = calculateTotalRemainingValueCny(result.servers, rateState.value)
+    fetchExchangeRates(usedCurrencies).then((nextRates) => {
+      if (!unmounted && nextRates) {
+        rateState.value = nextRates
+      }
+    })
+  }
 }
 
 const resumeFromTimeout = async () => {
@@ -306,7 +337,7 @@ onUnmounted(() => {
     </div>
 
     <template v-else>
-      <StatsStrip :stats="stats" />
+      <StatsStrip :stats="stats" :valuation="valuation" />
 
       <div v-if="regions.length > 1" class="filter-bar">
         <div class="filter-pills">
