@@ -1,0 +1,98 @@
+name: Build Static Pages
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-dist
+  cancel-in-progress: false
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Capture source commit message
+        id: meta
+        shell: bash
+        run: |
+          RAW_MSG="$(git log -1 --pretty=%B | sed -e 's/[[:space:]]*$//')"
+          if [ "${GITHUB_REF_TYPE:-}" = "tag" ] && [ -n "${GITHUB_REF_NAME:-}" ]; then
+            case "$RAW_MSG" in
+              "$GITHUB_REF_NAME"*)
+                MSG="$RAW_MSG"
+                ;;
+              *)
+                MSG="${GITHUB_REF_NAME}: ${RAW_MSG}"
+                ;;
+            esac
+          else
+            MSG="$RAW_MSG"
+          fi
+          {
+            echo "commit_msg<<__EOF__"
+            echo "$MSG"
+            echo "__EOF__"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static site
+        env:
+          API_BASE: ${{ secrets.API_BASE }}
+          TITLE: ${{ secrets.TITLE }}
+          BACKGROUND_IMAGE: ${{ secrets.BACKGROUND_IMAGE }}
+          BACKGROUND_IMAGE_MOBILE: ${{ secrets.BACKGROUND_IMAGE_MOBILE }}
+          CSP_API: ${{ secrets.CSP_API }}
+          CSP_STATIC: ${{ secrets.CSP_STATIC }}
+        run: npm run build:github-page
+
+      - name: Commit build artifacts to dist branch
+        shell: bash
+        env:
+          COMMIT_MSG: ${{ steps.meta.outputs.commit_msg }}
+        run: |
+          set -euo pipefail
+          DIST_WORKTREE="/tmp/miouu-dist-branch"
+          rm -rf "$DIST_WORKTREE"
+
+          if git ls-remote --exit-code --heads origin dist >/dev/null 2>&1; then
+            git fetch origin dist
+            git worktree add -B dist "$DIST_WORKTREE" origin/dist
+          else
+            git worktree add --detach "$DIST_WORKTREE"
+            git -C "$DIST_WORKTREE" checkout --orphan dist
+            git -C "$DIST_WORKTREE" rm -rf . >/dev/null 2>&1 || true
+          fi
+
+          find "$DIST_WORKTREE" -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          cp -a dist/index.html "$DIST_WORKTREE/index.html"
+          cp -a dist/assets "$DIST_WORKTREE/assets"
+
+          git -C "$DIST_WORKTREE" config user.name "github-actions[bot]"
+          git -C "$DIST_WORKTREE" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$DIST_WORKTREE" add -A
+
+          if git -C "$DIST_WORKTREE" diff --cached --quiet; then
+            echo "No changes to publish on dist branch."
+          else
+            git -C "$DIST_WORKTREE" commit -m "$COMMIT_MSG"
+            git -C "$DIST_WORKTREE" push origin dist
+          fi
