@@ -26,7 +26,7 @@ export function formatBytes(bytes, decimals = 1) {
   const val = Number(bytes)
   if (!Number.isFinite(val) || val <= 0) return '0 B'
   const k = 1024
-  const units = ['B', 'K', 'M', 'G', 'T', 'P']
+  const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
   const i = Math.max(0, Math.min(units.length - 1, Math.floor(Math.log(val) / Math.log(k))))
   const num = val / Math.pow(k, i)
   return `${num.toFixed(i === 0 ? 0 : decimals)} ${units[i]}`
@@ -36,7 +36,7 @@ export function formatSpeed(bps) {
   const val = Number(bps)
   if (!Number.isFinite(val) || val <= 0) return '0 B/s'
   const k = 1024
-  const units = ['B/s', 'K/s', 'M/s', 'G/s']
+  const units = ['B/s', 'KB/s', 'MB/s', 'GB/s']
   const i = Math.max(0, Math.min(units.length - 1, Math.floor(Math.log(val) / Math.log(k))))
   const num = val / Math.pow(k, i)
   return `${num.toFixed(i === 0 ? 0 : i === 1 ? 0 : 1)} ${units[i]}`
