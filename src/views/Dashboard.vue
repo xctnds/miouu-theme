@@ -339,7 +339,14 @@ onUnmounted(() => {
     <template v-else>
       <StatsStrip :stats="stats" :valuation="valuation" />
 
-      <div v-if="regions.length > 1" class="filter-bar">
+      <div v-if="loading" class="filter-bar" aria-hidden="true">
+        <div class="filter-pills">
+          <div class="skeleton-pill skeleton-pill--all"></div>
+          <div v-for="n in 3" :key="n" class="skeleton-pill"></div>
+        </div>
+      </div>
+
+      <div v-else-if="regions.length > 1" class="filter-bar">
         <div class="filter-pills">
           <button
             type="button"
@@ -373,8 +380,8 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <div v-if="loading" class="skeleton-grid" :class="gridColsClass">
-        <div v-for="n in (state.cardColumns * 2)" :key="n" class="skeleton-card card-surface"></div>
+      <div v-if="loading" class="skeleton-grid" :class="gridColsClass" aria-hidden="true">
+        <div v-for="n in 8" :key="n" class="skeleton-card card-surface"></div>
       </div>
 
       <div v-else-if="filteredServers.length === 0" class="empty-state card-surface">
@@ -500,15 +507,30 @@ onUnmounted(() => {
   gap: 12px;
 }
 
+.skeleton-pill {
+  height: 28px;
+  width: 52px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-inset) 50%, var(--bg-card) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+
+.skeleton-pill--all {
+  width: 48px;
+}
+
 .skeleton-card {
-  height: 254px;
+  height: 328px;
+  border-radius: 14px;
   background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-inset) 50%, var(--bg-card) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.2s ease-in-out infinite;
 }
 
 .grid-2col .skeleton-card {
-  height: 236px;
+  height: 354px;
 }
 
 @keyframes shimmer {
