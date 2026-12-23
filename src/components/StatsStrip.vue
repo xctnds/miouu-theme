@@ -25,6 +25,17 @@ const props = defineProps({
 
 const { t } = useAppState()
 
+const splitValueUnit = (formatted) => {
+  const idx = formatted.indexOf(' ')
+  if (idx === -1) return { num: formatted, unit: '' }
+  return { num: formatted.slice(0, idx), unit: formatted.slice(idx + 1) }
+}
+
+const speedIn = computed(() => splitValueUnit(formatSpeed(props.stats.globalSpeedIn)))
+const speedOut = computed(() => splitValueUnit(formatSpeed(props.stats.globalSpeedOut)))
+const netRx = computed(() => splitValueUnit(formatBytes(props.stats.globalNetRx)))
+const netTx = computed(() => splitValueUnit(formatBytes(props.stats.globalNetTx)))
+
 const valuationTooltip = computed(() => {
   if (props.valuation?.hidden) return ''
   const parts = [`${t('valuationNodes')}: ${props.valuation?.countedNodes ?? 0}`]
@@ -59,16 +70,28 @@ const valuationTooltip = computed(() => {
     <div class="stat-item card-surface">
       <span class="stat-label">{{ t('liveSpeed') }}</span>
       <div class="stat-value stat-value--dual tabular">
-        <span class="dual-entry"><NetArrow dir="down" />{{ formatSpeed(stats.globalSpeedIn) }}</span>
-        <span class="dual-entry"><NetArrow dir="up" />{{ formatSpeed(stats.globalSpeedOut) }}</span>
+        <span class="dual-entry">
+          <NetArrow dir="down" />
+          <span class="dual-num">{{ speedIn.num }}</span><span v-if="speedIn.unit" class="dual-unit">{{ speedIn.unit }}</span>
+        </span>
+        <span class="dual-entry">
+          <NetArrow dir="up" />
+          <span class="dual-num">{{ speedOut.num }}</span><span v-if="speedOut.unit" class="dual-unit">{{ speedOut.unit }}</span>
+        </span>
       </div>
     </div>
 
     <div class="stat-item card-surface">
       <span class="stat-label">{{ t('totalTraffic') }}</span>
       <div class="stat-value stat-value--dual tabular">
-        <span class="dual-entry"><NetArrow dir="down" />{{ formatBytes(stats.globalNetRx) }}</span>
-        <span class="dual-entry"><NetArrow dir="up" />{{ formatBytes(stats.globalNetTx) }}</span>
+        <span class="dual-entry">
+          <NetArrow dir="down" />
+          <span class="dual-num">{{ netRx.num }}</span><span v-if="netRx.unit" class="dual-unit">{{ netRx.unit }}</span>
+        </span>
+        <span class="dual-entry">
+          <NetArrow dir="up" />
+          <span class="dual-num">{{ netTx.num }}</span><span v-if="netTx.unit" class="dual-unit">{{ netTx.unit }}</span>
+        </span>
       </div>
     </div>
   </section>
@@ -150,11 +173,23 @@ const valuationTooltip = computed(() => {
 
 .dual-entry {
   display: inline-flex;
-  align-items: center;
-  gap: 3px;
+  align-items: baseline;
   font-weight: 600;
   color: var(--text-primary);
   min-width: 0;
+}
+
+.dual-entry :deep(.net-arrow) {
+  align-self: center;
+  margin-right: 3px;
+}
+
+.dual-unit {
+  font-size: 0.78em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text-secondary);
+  margin-left: 2px;
 }
 
 @media (max-width: 1280px) {
@@ -237,14 +272,26 @@ const valuationTooltip = computed(() => {
   }
 
   .stat-value--dual {
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
     overflow: hidden;
   }
 
+  .stat-value--dual .dual-num {
+    font-size: clamp(11px, 3.1vw, 13px);
+  }
+
+  .stat-value--dual .dual-unit {
+    font-size: clamp(8.5px, 2.35vw, 10px);
+    margin-left: 1px;
+  }
+
   .dual-entry {
-    gap: 2px;
     min-width: 0;
+  }
+
+  .dual-entry :deep(.net-arrow) {
+    margin-right: 1.5px;
   }
 }
 </style>

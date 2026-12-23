@@ -28,7 +28,7 @@ import {
   parseTags,
   parseTrafficQuota
 } from '@/utils/format.js'
-import { getProbeState, getServerLatencyItems, PROBE_DEFINITIONS, resolveProbeName } from '@/utils/latency.js'
+import { getProbeState, PROBE_DEFINITIONS, resolveProbeName } from '@/utils/latency.js'
 import { getFlagUrl, getOsDisplayName, getOsIconUrl, getRegionDisplayName } from '@/utils/osIcon.js'
 
 const route = useRoute()
@@ -63,11 +63,7 @@ const rangeOptions = computed(() => [
   { value: 0.167, label: t('range10m') },
   { value: 0.5, label: t('range30m') },
   { value: 1, label: t('range1h') },
-  { value: 6, label: t('range6h') },
-  { value: 12, label: t('range12h') },
-  { value: 24, label: t('range24h') },
-  { value: 48, label: t('range48h') },
-  { value: 96, label: t('range4d') },
+  { value: 24, label: t('range1d') },
   { value: 168, label: t('range7d') }
 ])
 
@@ -79,9 +75,6 @@ const osName = computed(() => getOsDisplayName(server.value?.os))
 const tags = computed(() => parseTags(server.value?.tags))
 const gpuList = computed(() => parseGpuInfo(server.value?.gpu_info))
 const showDiskIo = computed(() => hasValidDiskIo(server.value?.disk))
-const allLatencyItems = computed(() =>
-  getServerLatencyItems(server.value, state.config, state.lang, null, state.latencyThresholdMode)
-)
 const priceText = computed(() => formatPrice(server.value, state.lang))
 const expireInfo = computed(() => getExpireInfo(server.value, state.lang))
 const quota = computed(() => parseTrafficQuota(server.value))
@@ -522,30 +515,6 @@ onUnmounted(() => {
         </div>
       </section>
 
-      <!-- 全量延迟线路详情 -->
-      <section v-if="allLatencyItems.length > 0" class="panel card-surface">
-        <div class="panel-head">
-          <h2 class="panel-title">{{ t('latency') }} &amp; {{ t('loss') }}</h2>
-        </div>
-        <div class="probe-grid">
-          <div v-for="item in allLatencyItems" :key="item.key" class="probe-card">
-            <div class="probe-head">
-              <i class="probe-dot" :style="{ background: item.color }"></i>
-              <span class="probe-name">{{ item.label }}</span>
-            </div>
-            <div class="probe-metrics tabular">
-              <span class="probe-ping" :class="`level-${item.level}`">
-                {{ item.pingState === 'timeout' ? t('timeout') : item.pingState === 'ok' ? `${Math.round(item.pingValue)} ms` : '--' }}
-              </span>
-              <span v-if="item.lossState !== 'disabled'" class="probe-loss" :class="{ 'is-warn': item.lossValue > 0 || item.lossState === 'timeout' }">
-                {{ t('loss') }}:
-                {{ item.lossState === 'timeout' ? t('timeout') : `${item.lossValue.toFixed(item.lossValue % 1 === 0 ? 0 : 1)}%` }}
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <!-- 系统信息 + 可选 GPU / 磁盘 IO -->
       <section class="info-split">
         <div class="panel card-surface">
@@ -958,64 +927,6 @@ onUnmounted(() => {
 
 .panel-head .panel-title {
   margin: 0;
-}
-
-.probe-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 10px;
-}
-
-.probe-card {
-  padding: 11px 13px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-card);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.probe-head {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.probe-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-
-.probe-metrics {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.probe-ping {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.probe-ping.level-good { color: var(--lat-good-text); }
-.probe-ping.level-fair { color: var(--lat-fair-text); }
-.probe-ping.level-high { color: var(--lat-high-text); }
-.probe-ping.level-bad { color: var(--lat-bad-text); }
-.probe-ping.level-timeout { color: var(--lat-timeout); font-size: 13px; }
-
-.probe-loss {
-  font-size: 11.5px;
-  color: var(--text-muted);
-}
-
-.probe-loss.is-warn {
-  color: var(--lat-bad);
-  font-weight: 500;
 }
 
 .info-split {

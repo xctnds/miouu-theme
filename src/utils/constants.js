@@ -11,7 +11,7 @@ export const TIME = {
   REQUEST_TIMEOUT_MS: 15_000
 }
 
-export const ALLOWED_HISTORY_HOURS = Object.freeze([0.167, 0.5, 1, 6, 12, 24, 48, 96, 168])
+export const ALLOWED_HISTORY_HOURS = Object.freeze([0.167, 0.5, 1, 24, 168])
 
 export const DEFAULT_HISTORY_HOURS = 0.167
 
