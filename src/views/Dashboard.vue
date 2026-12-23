@@ -431,6 +431,10 @@ onUnmounted(() => {
   transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
+.pill-btn.is-active:focus-visible {
+  box-shadow: inset 0 0 0 0.5px var(--accent), 0 0 0 2px var(--border-strong);
+}
+
 .pill-btn:hover {
   border-color: var(--border-strong);
   color: var(--text-primary);

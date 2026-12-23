@@ -256,11 +256,11 @@ const valuationTooltip = computed(() => {
 
   .stat-value,
   .stat-total {
-    font-size: clamp(12px, 3.4vw, 13.5px);
+    font-size: clamp(12.5px, 3.55vw, 14px);
   }
 
   .stat-sub-usd {
-    font-size: clamp(10px, 2.7vw, 11px);
+    font-size: 0.8em;
   }
 
   .stat-value--valuation {
@@ -268,7 +268,7 @@ const valuationTooltip = computed(() => {
   }
 
   .stat-sep {
-    font-size: 12px;
+    font-size: 0.85em;
   }
 
   .stat-value--dual {
@@ -277,12 +277,8 @@ const valuationTooltip = computed(() => {
     overflow: hidden;
   }
 
-  .stat-value--dual .dual-num {
-    font-size: clamp(11px, 3.1vw, 13px);
-  }
-
   .stat-value--dual .dual-unit {
-    font-size: clamp(8.5px, 2.35vw, 10px);
+    font-size: 0.76em;
     margin-left: 1px;
   }
 
