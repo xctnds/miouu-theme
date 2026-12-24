@@ -249,17 +249,25 @@ const onLeave = () => {
 }
 
 .blk-strip {
-  display: grid;
-  grid-template-columns: repeat(20, minmax(0, 1fr));
-  gap: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   width: 100%;
+  flex-wrap: nowrap;
 }
 
 .blk {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  border-radius: 1.5px;
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  border-radius: 1px;
   transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.lat-blocks.is-wide .blk {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
 }
 
 .blk:hover {
@@ -346,8 +354,10 @@ const onLeave = () => {
     gap: 8px;
   }
 
-  .lat-blocks.is-dense .blk-strip {
-    gap: 1.5px;
+  .lat-blocks.is-dense .blk {
+    width: 4px;
+    height: 4px;
+    flex: 0 0 4px;
   }
 }
 
@@ -356,8 +366,11 @@ const onLeave = () => {
     gap: 10px;
   }
 
-  .blk-strip {
-    gap: 2.5px;
+  .lat-blocks .blk,
+  .lat-blocks.is-wide .blk {
+    width: 5px;
+    height: 5px;
+    flex: 0 0 5px;
   }
 }
 </style>

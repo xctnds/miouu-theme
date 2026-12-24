@@ -52,7 +52,7 @@ const versionTitle = computed(() => {
 .footer-inner {
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: 9px 18px 11px;
+  padding: 7px 18px 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
