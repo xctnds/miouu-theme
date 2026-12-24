@@ -13,6 +13,8 @@ import {
   formatBytes,
   formatDateTime,
   formatMemoryMb,
+  formatNominalDiskMb,
+  formatNominalMemoryMb,
   formatPercent,
   formatPrice,
   formatShortTime,
@@ -490,7 +492,7 @@ onUnmounted(() => {
             <div class="progress-fill" :style="{ width: `${ramPct}%`, background: 'var(--bar-ram)' }"></div>
           </div>
           <div class="ov-sub tabular">
-            {{ formatMemoryMb(server.ram_used) }} / {{ formatMemoryMb(server.ram_total) }}
+            {{ formatMemoryMb(server.ram_used) }} / {{ formatNominalMemoryMb(server.ram_total) }}
             <template v-if="Number(server.swap_total) > 0">
               · Swap {{ swapPct.toFixed(0) }}%
             </template>
@@ -506,7 +508,7 @@ onUnmounted(() => {
             <div class="progress-fill" :style="{ width: `${diskPct}%`, background: 'var(--bar-disk)' }"></div>
           </div>
           <div class="ov-sub tabular">
-            {{ formatMemoryMb(server.disk_used) }} / {{ formatMemoryMb(server.disk_total) }}
+            {{ formatMemoryMb(server.disk_used) }} / {{ formatNominalDiskMb(server.disk_total) }}
           </div>
         </div>
 
