@@ -53,6 +53,41 @@ export function formatMemoryMb(mb, compact = false) {
   return `${Math.round(val)} MB`
 }
 
+const NOMINAL_RAM_TIERS_MB = [
+  128, 192, 256, 384, 512, 768, 1024, 1536, 2048, 3072, 4096, 6144, 8192,
+  12288, 16384, 24576, 32768, 49152, 65536, 98304, 131072, 262144
+]
+
+const NOMINAL_DISK_TIERS_GB = [
+  5, 8, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 160, 200, 240, 250,
+  256, 300, 400, 500, 512, 600, 800, 1000, 1024, 2000, 2048
+]
+
+export function formatNominalMemoryMb(mb) {
+  const val = Number(mb)
+  if (!Number.isFinite(val) || val <= 0) return '0 MB'
+  const tier = NOMINAL_RAM_TIERS_MB.find((t) => t >= val)
+  if (tier && (tier - val) / tier <= 0.12) {
+    if (tier >= 1024) {
+      const gb = tier / 1024
+      return `${Number.isInteger(gb) ? gb : gb.toFixed(1)} GB`
+    }
+    return `${tier} MB`
+  }
+  return formatMemoryMb(val, true)
+}
+
+export function formatNominalDiskMb(mb) {
+  const val = Number(mb)
+  if (!Number.isFinite(val) || val <= 0) return '0 MB'
+  const gb = val / 1024
+  const tier = NOMINAL_DISK_TIERS_GB.find((t) => t >= gb)
+  if (tier && (tier - gb) / tier <= 0.06) {
+    return `${tier} GB`
+  }
+  return formatMemoryMb(val, true)
+}
+
 export function formatPercent(used, total) {
   const u = Number(used)
   const t = Number(total)

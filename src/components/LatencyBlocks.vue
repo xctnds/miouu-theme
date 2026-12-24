@@ -192,17 +192,8 @@ const onLeave = () => {
 
 <style scoped>
 .lat-blocks {
-  --blk-size: 6px;
   width: 100%;
   min-width: 0;
-}
-
-.lat-blocks.is-dense {
-  --blk-size: 5px;
-}
-
-.lat-blocks.is-wide {
-  --blk-size: 7px;
 }
 
 .lat-list {
@@ -251,11 +242,6 @@ const onLeave = () => {
   color: var(--text-secondary);
 }
 
-.lat-label--loss {
-  font-size: 10.5px;
-  color: var(--text-muted);
-}
-
 .lat-strip-wrap {
   position: relative;
   display: block;
@@ -263,30 +249,17 @@ const onLeave = () => {
 }
 
 .blk-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 2px;
   width: 100%;
-  gap: 0;
-  flex-wrap: nowrap;
-  container-type: inline-size;
 }
 
 .blk {
-  width: var(--blk-size);
-  height: var(--blk-size);
-  flex: 0 0 var(--blk-size);
+  width: 100%;
+  aspect-ratio: 1 / 1;
   border-radius: 1.5px;
   transition: transform 0.12s ease, filter 0.12s ease;
-}
-
-@supports (width: 1cqi) {
-  .blk {
-    --blk-fluid: clamp(4.2px, 3.35cqi, 7px);
-    width: var(--blk-fluid);
-    height: var(--blk-fluid);
-    flex: 0 0 var(--blk-fluid);
-  }
 }
 
 .blk:hover {
@@ -311,13 +284,7 @@ const onLeave = () => {
 .lv-disabled { background: var(--lat-empty); }
 
 .lv-timeout {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--lat-timeout),
-    var(--lat-timeout) 2px,
-    rgba(255, 255, 255, 0.35) 2px,
-    rgba(255, 255, 255, 0.35) 4px
-  );
+  background: var(--lat-timeout);
 }
 
 .lat-val-wrap {
@@ -375,23 +342,22 @@ const onLeave = () => {
 }
 
 @media (max-width: 1320px) and (min-width: 1121px) {
-  .lat-blocks.is-dense {
-    --blk-size: 4px;
-  }
-
   .lat-blocks.is-dense .lat-pair {
     gap: 8px;
+  }
+
+  .lat-blocks.is-dense .blk-strip {
+    gap: 1.5px;
   }
 }
 
 @media (max-width: 580px) {
-  .lat-blocks,
-  .lat-blocks.is-dense {
-    --blk-size: 5.5px;
-  }
-
   .lat-blocks.is-dense .lat-pair {
     gap: 10px;
+  }
+
+  .blk-strip {
+    gap: 2.5px;
   }
 }
 </style>

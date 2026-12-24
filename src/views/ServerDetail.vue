@@ -58,6 +58,7 @@ const timeoutDismissed = ref(false)
 
 let liveSocket = null
 let unmounted = false
+let initSeq = 0
 
 const rangeOptions = computed(() => [
   { value: 0.167, label: t('range10m') },
@@ -72,6 +73,10 @@ const regionTitle = computed(() => getRegionDisplayName(server.value?.region, st
 const flagUrl = computed(() => (flagFailed.value ? '' : getFlagUrl(server.value?.region)))
 const osUrl = computed(() => (osFailed.value ? '' : getOsIconUrl(server.value?.os)))
 const osName = computed(() => getOsDisplayName(server.value?.os))
+const displayGroup = computed(() => {
+  const group = String(server.value?.server_group || '').trim()
+  return group && group.toLowerCase() !== 'default' ? group : ''
+})
 const tags = computed(() => parseTags(server.value?.tags))
 const gpuList = computed(() => parseGpuInfo(server.value?.gpu_info))
 const showDiskIo = computed(() => hasValidDiskIo(server.value?.disk))
@@ -307,29 +312,39 @@ const loadHistory = async (hours) => {
   }
 }
 
-const loadDetailOnly = async () => {
+const loadDetailOnly = async (seq = initSeq) => {
   try {
     const data = await fetchServerDetail(serverId.value, apiIndex.value)
-    if (unmounted) return
+    if (unmounted || seq !== initSeq) return false
     server.value = data
     detailError.value = ''
     flagFailed.value = false
     osFailed.value = false
+    return true
   } catch (err) {
-    if (unmounted) return
+    if (unmounted || seq !== initSeq) return false
     detailError.value = err?.status === 404 ? t('serverNotFound') : (err?.message || t('loadError'))
+    return false
   }
 }
 
 const initDetail = async () => {
+  const seq = ++initSeq
   loading.value = true
   detailError.value = ''
-  await Promise.all([loadDetailOnly(), loadHistory(DEFAULT_HISTORY_HOURS)])
-  if (!unmounted) {
-    loading.value = false
-    if (!detailError.value && document.visibilityState === 'visible') {
-      connectLiveSocket()
+  const detailPromise = loadDetailOnly(seq).then((ok) => {
+    if (ok && !unmounted && seq === initSeq) {
+      loading.value = false
+      if (document.visibilityState === 'visible') {
+        connectLiveSocket()
+      }
     }
+    return ok
+  })
+  const historyPromise = loadHistory(DEFAULT_HISTORY_HOURS)
+  await Promise.all([detailPromise, historyPromise])
+  if (!unmounted && seq === initSeq) {
+    loading.value = false
   }
 }
 
@@ -418,7 +433,7 @@ onUnmounted(() => {
               {{ server.os || osName }}
             </span>
             <span v-if="server.arch" class="meta-chip">{{ server.arch }}</span>
-            <span v-if="server.server_group" class="meta-chip">{{ server.server_group }}</span>
+            <span v-if="displayGroup" class="meta-chip">{{ displayGroup }}</span>
             <span v-for="tag in tags" :key="tag" class="tag-pill">{{ tag }}</span>
           </div>
         </div>

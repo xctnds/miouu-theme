@@ -5,7 +5,8 @@ import LatencyBlocks from './LatencyBlocks.vue'
 import NetArrow from './NetArrow.vue'
 import {
   formatBytes,
-  formatMemoryMb,
+  formatNominalDiskMb,
+  formatNominalMemoryMb,
   formatPercent,
   formatPrice,
   formatSpeed,
@@ -96,24 +97,32 @@ const hasAnyLatency = computed(
     getServerLatencyItems(props.server, state.config, state.lang, 1, props.thresholdMode).length > 0
 )
 
-const ipStackText = computed(() => {
-  const v4 = isEnabledFlag(props.server.ip_v4)
-  const v6 = isEnabledFlag(props.server.ip_v6)
-  if (v4 && v6) return 'v4/v6'
-  if (v4) return 'v4'
-  if (v6) return 'v6'
-  return ''
+const ipStacks = computed(() => {
+  const list = []
+  if (isEnabledFlag(props.server.ip_v4)) list.push('V4')
+  if (isEnabledFlag(props.server.ip_v6)) list.push('V6')
+  return list
 })
 
 const specText = computed(() => {
   const parts = []
   if (props.server.cpu_cores) parts.push(`${props.server.cpu_cores}C`)
-  if (props.server.ram_total) parts.push(formatMemoryMb(props.server.ram_total, true))
-  if (props.server.disk_total) parts.push(formatMemoryMb(props.server.disk_total, true))
+  if (props.server.ram_total) parts.push(formatNominalMemoryMb(props.server.ram_total))
+  if (props.server.disk_total) parts.push(formatNominalDiskMb(props.server.disk_total))
   return parts.join(' · ')
 })
 
-const tags = computed(() => parseTags(props.server.tags).slice(0, 3))
+const tags = computed(() => {
+  const list = []
+  const group = String(props.server.server_group || '').trim()
+  if (group && group.toLowerCase() !== 'default') {
+    list.push(group)
+  }
+  for (const tag of parseTags(props.server.tags)) {
+    if (!list.includes(tag)) list.push(tag)
+  }
+  return list.slice(0, 3)
+})
 const priceText = computed(() => (props.sysConfig?.show_price !== false ? formatPrice(props.server, state.lang) : ''))
 const expireInfo = computed(() => (props.sysConfig?.show_expire !== false ? getExpireInfo(props.server, state.lang) : null))
 const hasFooter = computed(() => Boolean(priceText.value || expireInfo.value))
@@ -151,13 +160,6 @@ const detailRoute = computed(() => {
         />
         <span v-else class="flag-fallback" :title="regionTitle" aria-hidden="true">🏳️</span>
         <span class="server-name truncate">{{ server.name || server.id }}</span>
-        <span v-if="!online" class="status-badge is-offline">
-          <i class="offline-badge-dot" aria-hidden="true"></i>
-          {{ t('offline') }}
-        </span>
-        <div v-if="isWideCard && tags.length > 0" class="tag-row">
-          <span v-for="tag in tags" :key="tag" class="tag-pill">{{ tag }}</span>
-        </div>
       </div>
 
       <div class="card-os-group" :title="server.os || osName">
@@ -202,7 +204,13 @@ const detailRoute = computed(() => {
         </span>
       </span>
       <span class="spec-right">
-        <span v-if="ipStackText" class="meta-chip">{{ ipStackText }}</span>
+        <span
+          v-for="tag in tags"
+          :key="tag"
+          class="meta-chip meta-chip--tag truncate"
+          :title="tag"
+        >{{ tag }}</span>
+        <span v-for="stack in ipStacks" :key="stack" class="meta-chip">{{ stack }}</span>
       </span>
     </div>
 
@@ -261,8 +269,9 @@ const detailRoute = computed(() => {
             :style="{ width: `${flowSummary.txPercent}%` }"
           ></span>
         </div>
-        <span class="metric-pct tabular" :class="{ 'is-infinity': !quota }">
-          {{ quota ? `${quota.percent.toFixed(1)}%` : '∞' }}
+        <span class="metric-pct tabular">
+          <template v-if="quota">{{ `${quota.percent.toFixed(1)}%` }}</template>
+          <span v-else class="metric-inf">+<span class="inf-glyph">∞</span>%</span>
         </span>
       </div>
     </div>
@@ -277,8 +286,8 @@ const detailRoute = computed(() => {
           <NetArrow dir="up" />{{ online ? formatSpeed(server.net_out_speed) : '--' }}
         </span>
       </div>
-      <span v-if="quota" class="net-total muted truncate" :title="trafficDetailText">{{ trafficDetailText }}</span>
-      <span v-else class="net-total net-total--dual muted" :title="trafficDetailText">
+      <span v-if="quota" class="net-total truncate" :title="trafficDetailText">{{ trafficDetailText }}</span>
+      <span v-else class="net-total net-total--dual" :title="trafficDetailText">
         <span class="net-total-item"><NetArrow dir="down" muted />{{ formatBytes(flowSummary.rxBytes, 0) }}</span>
         <span class="net-total-item"><NetArrow dir="up" muted />{{ formatBytes(flowSummary.txBytes, 0) }}</span>
       </span>
@@ -412,52 +421,6 @@ const detailRoute = computed(() => {
   font-size: 14.5px;
 }
 
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 10.5px;
-  font-weight: 500;
-  padding: 0 6px;
-  line-height: 16px;
-  border-radius: 999px;
-  flex-shrink: 0;
-}
-
-.status-badge.is-offline {
-  color: var(--status-offline-text);
-  background: var(--status-offline-soft);
-  border: 1px solid var(--status-offline-border);
-  font-weight: 600;
-}
-
-.offline-badge-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--lat-bad);
-  flex-shrink: 0;
-}
-
-.tag-row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-wrap: nowrap;
-  overflow: hidden;
-}
-
-.tag-pill {
-  font-size: 10.5px;
-  padding: 0 6px;
-  line-height: 17px;
-  border-radius: 999px;
-  background: var(--bg-inset);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-subtle);
-  white-space: nowrap;
-}
-
 .card-os-group {
   width: 24px;
   height: 24px;
@@ -488,7 +451,7 @@ const detailRoute = computed(() => {
   justify-content: space-between;
   gap: 8px;
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   min-height: 16px;
   margin-top: -2px;
 }
@@ -505,6 +468,8 @@ const detailRoute = computed(() => {
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
+  max-width: 60%;
+  overflow: hidden;
 }
 
 .meta-chip {
@@ -516,6 +481,13 @@ const detailRoute = computed(() => {
   border-radius: 4px;
   background: var(--bg-inset);
   color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.meta-chip--tag {
+  flex-shrink: 1;
+  min-width: 0;
 }
 
 .metric-stack {
@@ -534,7 +506,7 @@ const detailRoute = computed(() => {
 
 .metric-key {
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
@@ -564,10 +536,19 @@ const detailRoute = computed(() => {
   white-space: nowrap;
 }
 
-.metric-pct.is-infinity {
-  font-size: 13px;
+.metric-inf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5px;
   line-height: 1;
-  color: var(--text-muted);
+}
+
+.inf-glyph {
+  font-size: 1.35em;
+  font-weight: 500;
+  line-height: 0.8;
+  transform: translateY(-0.5px);
 }
 
 .net-row {
@@ -591,13 +572,14 @@ const detailRoute = computed(() => {
   align-items: center;
   gap: 2px;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   white-space: nowrap;
   min-width: 54px;
 }
 
 .net-total {
   font-size: 10.5px;
+  color: var(--text-secondary);
   white-space: nowrap;
   text-align: right;
 }
@@ -638,14 +620,14 @@ const detailRoute = computed(() => {
   padding-top: 6px;
   border-top: 1px dashed var(--border-subtle);
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   min-height: 18px;
   margin-top: auto;
 }
 
 .footer-price {
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
 .footer-expire.tone-warn {
