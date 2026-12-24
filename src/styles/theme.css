@@ -173,7 +173,7 @@ a:focus-visible {
   width: 100%;
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: 8px 18px 8px;
+  padding: 10px 18px 12px;
   flex: 1;
 }
 

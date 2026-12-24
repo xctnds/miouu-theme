@@ -335,16 +335,18 @@ export function createLiveSocket({
   onStatus,
   onTimeout
 } = {}) {
-  const scope = String(subscribe || 'all')
+  const scope = String(subscribe || 'all').trim().toLowerCase() || 'all'
   const isAllScope = scope === 'all'
   const safeTimeoutMinutes = normalizeTimeoutMinutes(timeoutMinutes)
   const lifetimeMs = safeTimeoutMinutes * 60 * 1000
+  const PING_INTERVAL_MS = 30_000
 
   let ws = null
   let manualClose = false
   let timedOut = false
   let reconnectTimer = null
   let lifetimeTimer = null
+  let pingTimer = null
   let reconnectAttempts = 0
   let reconnectDelay = TIME.RECONNECT_INITIAL_DELAY_MS
 
@@ -362,6 +364,10 @@ export function createLiveSocket({
     if (lifetimeTimer) {
       clearTimeout(lifetimeTimer)
       lifetimeTimer = null
+    }
+    if (pingTimer) {
+      clearInterval(pingTimer)
+      pingTimer = null
     }
   }
 
@@ -419,19 +425,36 @@ export function createLiveSocket({
       reconnectAttempts = 0
       reconnectDelay = TIME.RECONNECT_INITIAL_DELAY_MS
 
-      if (isAllScope) {
-        try {
-          socket.send(
-            JSON.stringify({
-              type: 'subscribe',
-              scope: 'all',
-              ids: Array.isArray(serverIds) ? serverIds.slice(0, 500) : []
-            })
-          )
-        } catch {
-          // ignore send errors
-        }
+      // 无论 subscribe=all 还是单节点 subscribe=<serverId>，都必须在 open 后发送 subscribe 消息；
+      // CFSM 上游 Durable Object 仅在收到该消息后才会触发 _hintAgentRealtimeIntervals() 唤醒 Agent 切回高频实时上报
+      try {
+        socket.send(
+          JSON.stringify({
+            type: 'subscribe',
+            scope,
+            ids: isAllScope && Array.isArray(serverIds) ? serverIds.slice(0, 500) : []
+          })
+        )
+      } catch {
+        // ignore send errors
       }
+
+      // 精确发送 {"type":"ping"} 匹配 CFSM DO 的 setWebSocketAutoResponse（不唤醒 DO，零额外计费）
+      if (pingTimer) clearInterval(pingTimer)
+      pingTimer = setInterval(() => {
+        if (socket !== ws || manualClose || timedOut) {
+          clearInterval(pingTimer)
+          pingTimer = null
+          return
+        }
+        try {
+          if (socket.readyState === 1) {
+            socket.send('{"type":"ping"}')
+          }
+        } catch {
+          // ignore
+        }
+      }, PING_INTERVAL_MS)
 
       emitStatus('connected', '')
 
@@ -498,6 +521,10 @@ export function createLiveSocket({
       if (lifetimeTimer) {
         clearTimeout(lifetimeTimer)
         lifetimeTimer = null
+      }
+      if (pingTimer) {
+        clearInterval(pingTimer)
+        pingTimer = null
       }
       if (!timedOut) {
         emitStatus('disconnected', event.reason || '')

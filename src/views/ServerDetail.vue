@@ -79,7 +79,18 @@ const displayGroup = computed(() => {
 })
 const tags = computed(() => parseTags(server.value?.tags))
 const gpuList = computed(() => parseGpuInfo(server.value?.gpu_info))
-const showDiskIo = computed(() => hasValidDiskIo(server.value?.disk))
+const diskObj = computed(() => {
+  const d = server.value?.disk
+  return d && typeof d === 'object' ? d : null
+})
+const hasDiskField = (key) => {
+  const d = diskObj.value
+  return Boolean(d && d[key] !== undefined && d[key] !== null && Number.isFinite(Number(d[key])))
+}
+const diskSpeedText = (key) => (hasDiskField(key) ? formatSpeed(diskObj.value[key]) : '--')
+const diskIopsText = (key) => (hasDiskField(key) ? `${Number(diskObj.value[key])} IOPS` : '--')
+const diskMsText = (key) => (hasDiskField(key) ? `${Number(diskObj.value[key]).toFixed(1)} ms` : '--')
+const diskPctText = (key) => (hasDiskField(key) ? `${Number(diskObj.value[key]).toFixed(1)}%` : '--')
 const priceText = computed(() => formatPrice(server.value, state.lang))
 const expireInfo = computed(() => getExpireInfo(server.value, state.lang))
 const quota = computed(() => parseTrafficQuota(server.value))
@@ -258,7 +269,8 @@ const connectLiveSocket = () => {
     timeoutMinutes: state.config.frontend_ws_timeout_minutes || 0,
     onBatchSamples(extracted) {
       if (!server.value) return
-      const matched = extracted.filter((e) => e.serverId === serverId.value)
+      const targetId = serverId.value.trim().toLowerCase()
+      const matched = extracted.filter((e) => String(e.serverId || '').trim().toLowerCase() === targetId)
       if (matched.length === 0) return
 
       const nextServer = { ...server.value }
@@ -544,16 +556,16 @@ onUnmounted(() => {
           </dl>
         </div>
 
-        <div v-if="showDiskIo || gpuList.length > 0" class="side-panels">
-          <div v-if="showDiskIo" class="panel card-surface">
+        <div class="side-panels">
+          <div class="panel card-surface">
             <h2 class="panel-title">{{ t('diskIo') }}</h2>
             <dl class="info-list tabular">
-              <div><dt>{{ t('diskRead') }}</dt><dd>{{ formatSpeed(server.disk.read_bps) }}</dd></div>
-              <div><dt>{{ t('diskWrite') }}</dt><dd>{{ formatSpeed(server.disk.write_bps) }}</dd></div>
-              <div><dt>{{ t('diskReadIops') }}</dt><dd>{{ server.disk.read_iops ?? 0 }} IOPS</dd></div>
-              <div><dt>{{ t('diskWriteIops') }}</dt><dd>{{ server.disk.write_iops ?? 0 }} IOPS</dd></div>
-              <div><dt>{{ t('diskAwait') }}</dt><dd>{{ Number(server.disk.await_ms || 0).toFixed(1) }} ms</dd></div>
-              <div><dt>{{ t('diskUtil') }}</dt><dd>{{ Number(server.disk.util || 0).toFixed(1) }}%</dd></div>
+              <div><dt>{{ t('diskRead') }}</dt><dd>{{ diskSpeedText('read_bps') }}</dd></div>
+              <div><dt>{{ t('diskWrite') }}</dt><dd>{{ diskSpeedText('write_bps') }}</dd></div>
+              <div><dt>{{ t('diskReadIops') }}</dt><dd>{{ diskIopsText('read_iops') }}</dd></div>
+              <div><dt>{{ t('diskWriteIops') }}</dt><dd>{{ diskIopsText('write_iops') }}</dd></div>
+              <div><dt>{{ t('diskAwait') }}</dt><dd>{{ diskMsText('await_ms') }}</dd></div>
+              <div><dt>{{ t('diskUtil') }}</dt><dd>{{ diskPctText('util') }}</dd></div>
             </dl>
           </div>
 

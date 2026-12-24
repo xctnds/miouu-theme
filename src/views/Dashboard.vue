@@ -522,7 +522,7 @@ onUnmounted(() => {
 }
 
 .skeleton-card {
-  height: 331px;
+  height: 335px;
   border-radius: 14px;
   background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-inset) 50%, var(--bg-card) 75%);
   background-size: 200% 100%;
@@ -530,7 +530,7 @@ onUnmounted(() => {
 }
 
 .grid-2col .skeleton-card {
-  height: 357px;
+  height: 361px;
 }
 
 @keyframes shimmer {
