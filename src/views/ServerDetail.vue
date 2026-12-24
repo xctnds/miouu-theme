@@ -623,11 +623,12 @@ onUnmounted(() => {
             <MetricChart :labels="cpuRamLabels" :datasets="cpuRamDatasets" unit="%" :y-min="0" :y-max="100" />
           </div>
 
-          <div v-if="hasHistoryDiskIo" class="chart-card">
+          <div class="chart-card">
             <div class="chart-head">
               <h3 class="chart-title">{{ t('diskIo') }}</h3>
             </div>
-            <MetricChart :labels="diskIoLabels" :datasets="diskIoDatasets" :value-formatter="formatSpeed" />
+            <MetricChart v-if="hasHistoryDiskIo" :labels="diskIoLabels" :datasets="diskIoDatasets" :value-formatter="formatSpeed" />
+            <div v-else class="history-empty history-empty--chart">{{ t('noSample') }}</div>
           </div>
 
           <div class="chart-card">
@@ -1078,6 +1079,14 @@ onUnmounted(() => {
 
 .history-empty--sm {
   padding: 32px 16px;
+}
+
+.history-empty--chart {
+  height: 220px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .charts-grid {
